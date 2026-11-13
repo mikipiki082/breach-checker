@@ -1,5 +1,5 @@
 import os
-
+import re
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
@@ -26,12 +26,18 @@ def check():
     data = request.get_json(silent=True) or {}
     if "hash" not in data:
         return jsonify({"error": "brak pola 'hash'"}), 400
-
+    
     h = str(data["hash"]).lower()
-    print(f"check: hash={h}", flush=True)
-
-    # TODO 1: sprawdź, czy h należy do zbioru KNOWN_HASHES (wynik zapisz w zmiennej found)
-    # TODO 2: zwróć JSON {"found": found}
+    
+    # Walidacja formatu SHA-1 przed jakimkolwiek logowaniem
+    if not re.fullmatch(r"[0-9a-f]{40}", h):
+        return jsonify({"error": "nieprawidlowy format skrotu SHA-1"}), 400
+        
+    # Logowanie tylko 5 pierwszych znaków skrótu
+    print(f"check: hash={h[:5]}...", flush=True)
+    
+    found = h in KNOWN_HASHES
+    return jsonify({"found": found})
 
 
 if __name__ == "__main__":
