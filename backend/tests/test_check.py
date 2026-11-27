@@ -47,3 +47,24 @@ def test_non_hex_hash_is_rejected(client):
 def test_body_without_json_is_rejected(client):
     response = client.post("/check", data="to nie jest JSON")
     assert response.status_code == 400
+    
+def test_uppercase_hash_is_found(client):
+    # Skrót wielkimi literami powinien zostać znormalizowany (.lower()) i poprawnie znaleziony
+    response = client.post("/check", json={"hash": LEAKED.upper()})
+    assert response.status_code == 200
+    assert response.get_json() == {"found": True}
+
+def test_invalid_length_hash_rejected(client):
+    # Skrót o długości 39 znaków (za krótki) musi zostać odrzucony z kodem 400
+    response = client.post("/check", json={"hash": LEAKED[:-1]})
+    assert response.status_code == 400
+
+def test_non_hex_characters_rejected(client):
+    # Skrót o długości 40 znaków, ale spoza zakresu hex (np. same litery 'g') musi zostać odrzucony
+    response = client.post("/check", json={"hash": "g" * 40})
+    assert response.status_code == 400
+
+def test_non_json_body_rejected(client):
+    # Żądanie z ciałem niebędącym JSON-em musi zostać odrzucone
+    response = client.post("/check", data="abc", content_type="text/plain")
+    assert response.status_code == 400
