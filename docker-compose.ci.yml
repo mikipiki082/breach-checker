@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/mikipiki082/breach-checker-backend:268c49b
+    image: ${BACKEND_IMAGE}
 
   frontend:
-    image: ghcr.io/mikipiki082/breach-checker-frontend:268c49b
+    image: ${FRONTEND_IMAGE}
