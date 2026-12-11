@@ -1,4 +1,6 @@
-# Weryfikacja w CI: backend z obrazu pobranego z rejestru zamiast budowania z ./backend
 services:
   backend:
-    image: ${BACKEND_IMAGE}
+    image: ghcr.io/mikipiki082/breach-checker-backend:268c49b
+
+  frontend:
+    image: ghcr.io/mikipiki082/breach-checker-frontend:268c49b
